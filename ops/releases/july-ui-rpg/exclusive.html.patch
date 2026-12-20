@@ -1,0 +1,132 @@
+--- a/exclusive.html
++++ b/exclusive.html
+@@ -651,12 +651,13 @@
+       .nav-links a { padding: 6px 2px; }
+     }
+   </style>
++  <link rel="stylesheet" href="/exclusive-ui.css">
+ </head>
+ <body>
+-  <div id="flash-warning" style="position:fixed;top:0;left:0;width:100%;background:red;color:white;text-align:center;font-weight:bold;z-index:9999;padding:10px;font-family:sans-serif;cursor:pointer;" onclick="this.style.display='none'">WARNING: This page contains flashing lights and rapid visual patterns that may affect users with photosensitive epilepsy. Click to dismiss.</div>
++  <button type="button" id="flash-warning" style="position:fixed;top:0;left:0;width:100%;background:red;color:white;text-align:center;font-weight:bold;z-index:9999;padding:10px;font-family:sans-serif;cursor:pointer;" onclick="this.style.display='none'">WARNING: This page contains flashing lights and rapid visual patterns that may affect users with photosensitive epilepsy. Click to dismiss.</button>
+   <canvas id="exclusive-viz"></canvas>
+ 
+-  <nav>
++  <nav aria-label="Xinblack site navigation">
+     <a class='nav-logo' href='/'>
+       <span class="nav-logo-text" data-text="XINBLACK">XINBLACK</span>
+     </a>
+@@ -665,7 +666,7 @@
+       <a href='/'>Home</a>
+       <a href='/beats'>Beats</a>
+       <a href='/vault'>Vault</a>
+-      <a href='/visualizer'>Visualizer</a>
++      <a href='/visualizer'>Infinite Mosh</a>
+       <a href='/merch'>Merch</a>
+       <a href='/game'>RPG</a>
+     </div>
+@@ -677,8 +678,13 @@
+         <span class="tagline">Exclusive Xinblack</span>
+         <h1 class="glitch-title" data-text="Upcoming Release Preview">Upcoming Release Preview</h1>
+         <p>Exclusive previews for upcoming Xinblack releases. This page runs a dedicated player and a generative, lava-lamp visualizer blend tuned for deeper, spacey motion.</p>
++        <div class="deck-nav" aria-label="Exclusive shortcuts">
++          <a href="#deck-mixer">Mixer</a>
++          <a href="#deck-queue">Track queue</a>
++          <a href="/visualizer">Infinite Mosh ↗</a>
++        </div>
+       </div>
+-      <div class="panel reactive">
++      <div class="panel reactive deck-panel">
+         <div class="player-meta">
+           <span id="exclusive-source">Exclusive Drop</span>
+           <h2 id="exclusive-title">Loading…</h2>
+@@ -714,7 +720,7 @@
+     </section>
+ 
+     <section class="grid">
+-      <div class="panel reactive">
++      <div class="panel reactive deck-panel" id="deck-mixer">
+         <div class="player-meta">
+           <span class="tagline">Visualizer Mix</span>
+           <h2>Generative Phase Field</h2>
+@@ -726,61 +732,61 @@
+             <span>Intensity</span>
+             <input id="mixer-intensity" type="range" min="0.6" max="1.8" step="0.01" value="1.1" />
+             <span class="mixer-value" id="mixer-intensity-value">1.10</span>
+-            <input type="checkbox" class="lock-check" id="lock-intensity" title="Lock Value">
++            <input type="checkbox" class="lock-check" id="lock-intensity" title="Lock Value" aria-label="Lock intensity">
+           </label>
+           <label class="mixer-row">
+             <span>Motion</span>
+             <input id="mixer-motion" type="range" min="0.6" max="1.6" step="0.01" value="1.05" />
+             <span class="mixer-value" id="mixer-motion-value">1.05</span>
+-            <input type="checkbox" class="lock-check" id="lock-motion" title="Lock Value">
++            <input type="checkbox" class="lock-check" id="lock-motion" title="Lock Value" aria-label="Lock motion">
+           </label>
+           <label class="mixer-row">
+             <span>Bloom</span>
+             <input id="mixer-bloom" type="range" min="0.6" max="1.8" step="0.01" value="1.2" />
+             <span class="mixer-value" id="mixer-bloom-value">1.20</span>
+-            <input type="checkbox" class="lock-check" id="lock-bloom" title="Lock Value">
++            <input type="checkbox" class="lock-check" id="lock-bloom" title="Lock Value" aria-label="Lock bloom">
+           </label>
+           <label class="mixer-row">
+             <span>Warp</span>
+             <input id="mixer-warp" type="range" min="0.5" max="2" step="0.01" value="1.1" />
+             <span class="mixer-value" id="mixer-warp-value">1.10</span>
+-            <input type="checkbox" class="lock-check" id="lock-warp" title="Lock Value">
++            <input type="checkbox" class="lock-check" id="lock-warp" title="Lock Value" aria-label="Lock warp">
+           </label>
+           <label class="mixer-row">
+             <span>Prism</span>
+             <input id="mixer-prism" type="range" min="0" max="1.8" step="0.01" value="0.85" />
+             <span class="mixer-value" id="mixer-prism-value">0.85</span>
+-            <input type="checkbox" class="lock-check" id="lock-prism" title="Lock Value">
++            <input type="checkbox" class="lock-check" id="lock-prism" title="Lock Value" aria-label="Lock prism">
+           </label>
+           <label class="mixer-row">
+             <span>Grain</span>
+             <input id="mixer-grain" type="range" min="0.4" max="2.4" step="0.01" value="1.1" />
+             <span class="mixer-value" id="mixer-grain-value">1.10</span>
+-            <input type="checkbox" class="lock-check" id="lock-grain" title="Lock Value">
++            <input type="checkbox" class="lock-check" id="lock-grain" title="Lock Value" aria-label="Lock grain">
+           </label>
+           <label class="mixer-row">
+             <span>Echo</span>
+             <input id="mixer-echo" type="range" min="0.6" max="2" step="0.01" value="1" />
+             <span class="mixer-value" id="mixer-echo-value">1.00</span>
+-            <input type="checkbox" class="lock-check" id="lock-echo" title="Lock Value">
++            <input type="checkbox" class="lock-check" id="lock-echo" title="Lock Value" aria-label="Lock echo">
+           </label>
+           <label class="mixer-row">
+             <span>Speed</span>
+             <input id="mixer-speed" type="range" min="0.1" max="3" step="0.01" value="1" />
+             <span class="mixer-value" id="mixer-speed-value">1.00</span>
+-            <input type="checkbox" class="lock-check" id="lock-speed" title="Lock Value">
++            <input type="checkbox" class="lock-check" id="lock-speed" title="Lock Value" aria-label="Lock speed">
+           </label>
+           <label class="mixer-row">
+             <span>Hue Shift</span>
+             <input id="mixer-hue" type="range" min="0" max="2" step="0.01" value="0.5" />
+             <span class="mixer-value" id="mixer-hue-value">0.50</span>
+-            <input type="checkbox" class="lock-check" id="lock-hue" title="Lock Value">
++            <input type="checkbox" class="lock-check" id="lock-hue" title="Lock Value" aria-label="Lock hue">
+           </label>
+           <label class="mixer-row">
+             <span>Feedback</span>
+             <input id="mixer-feedback" type="range" min="0" max="1" step="0.01" value="0.8" />
+             <span class="mixer-value" id="mixer-feedback-value">0.80</span>
+-            <input type="checkbox" class="lock-check" id="lock-feedback" title="Lock Value">
++            <input type="checkbox" class="lock-check" id="lock-feedback" title="Lock Value" aria-label="Lock feedback">
+           </label>
+         </div>
+         <div class="preset-row" aria-label="Visualizer presets">
+@@ -791,7 +797,7 @@
+           <button class="preset-btn" type="button" data-intensity="1.7" data-motion="1.2" data-bloom="1.6">Pulse Storm</button>
+         </div>
+       </div>
+-      <div class="panel reactive">
++      <div class="panel reactive deck-panel" id="deck-queue">
+         <div class="player-meta">
+           <span class="tagline">Playlist</span>
+           <h2>Exclusive Queue</h2>

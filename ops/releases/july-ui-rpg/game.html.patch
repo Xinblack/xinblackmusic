@@ -1,0 +1,283 @@
+--- a/game.html
++++ b/game.html
+@@ -432,10 +432,33 @@
+       .start-chip { font-size: 0.62rem; }
+       #start-btn { width: 100%; max-width: 320px; }
+     }
++
++  #hud.glass-panel { background:#101a2de9; border-color:#5e8a9d88; box-shadow:0 9px 32px #04081499; backdrop-filter:none; }
++  #hud.glass-panel { z-index:30; }
++  @media(min-width:901px){.glass-panel.side-panel:not(#quest-panel){top:max(95px,var(--dv-hud-bottom,95px));}}
++  #hud .stat-box { min-width:0; }
++  #hud button.hud-btn { min-height:36px; border-color:#57748b9c; background:#1a2b43; letter-spacing:.015em; }
++  #hud button:focus-visible, #xb-music-player button:focus-visible { outline:2px solid #abf9e0; outline-offset:2px; }
++  #hud #autoPlayBtn.active { background:#153b34; color:#b4ffdf; border-color:#75e6c698; box-shadow:none; text-shadow:none; }
++  #xb-music-player { z-index:500; }
++  #game { image-rendering:auto; }
++  #dv-hit-layer { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:15; }
++  @media (max-width:600px){
++    #hud { padding:8px 10px; gap:7px; }
++    #hud .hud-left { gap:8px; }
++    #hud .hud-left .bar-wrap { max-width:58px; }
++    #hud button.hud-btn { min-height:32px; padding:5px 8px; }
++    body.dv-auto #joystick-base,body.dv-auto #action-buttons { opacity:.46; }
++    #minimap { pointer-events:none; }
++  }
++  @media(prefers-reduced-motion:reduce){
++    *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.001ms!important; transition-duration:.001ms!important; }
++  }
+   </style>
+ </head>
+ <body>
+   <canvas id="bg-viz"></canvas>
++  <div id="dv-hit-layer" aria-hidden="true"></div>
+   <div id="start-screen">
+       <div class="start-orbit" aria-hidden="true"></div>
+       <div class="start-card">
+@@ -574,6 +597,7 @@
+   <script src="bg-visualizer.js"></script>
+   <script>initBGVisualizer('bg-viz');</script>
+   <script src="player.js"></script>
++  <script src="dv-rpg-render.js"></script>
+   <script>
+   // --- CORE SETUP ---
+   const C = document.getElementById('game'), X = C.getContext('2d', { alpha: true });
+@@ -2246,54 +2270,8 @@
+       world.emotes.push({x:entity.x, y:entity.y, text:emoji, life:1.5});
+   }
+ 
+-  function drawPixelCharacter(cx, cy, charDef, frame, facing, attacking, scale, isDash){
+-    const s=scale||PX, c=charDef, wf=frame%2, atkF=attacking?1:0;
+-    if(isDash) { X.globalAlpha = 0.4; X.filter = 'blur(2px)'; }
+-    
+-    // Shadow
+-    X.fillStyle='rgba(0,0,0,0.3)'; X.beginPath(); X.ellipse(cx, cy+8*s, 5*s, 2*s, 0, 0, Math.PI*2); X.fill();
+-    
+-    // Legs
+-    const legL=wf?s:-s;
+-    drawPixRect(cx-2*s, cy+2*s, 2*s, 4*s+legL, c.secondary); drawPixRect(cx, cy+2*s, 2*s, 4*s-legL, c.secondary);
+-    // Boots
+-    drawPixRect(cx-3*s, cy+5*s+legL, 3*s, s, '#222'); drawPixRect(cx, cy+5*s-legL, 3*s, s, '#222');
+-    
+-    // Body/Armor
+-    drawPixRect(cx-3*s, cy-3*s, 6*s, 5*s, c.primary); 
+-    // Belt
+-    drawPixRect(cx-3*s, cy+1*s, 6*s, s, '#332211');
+-    
+-    // Chest detail based on class
+-    if(c.cls==='Tank') drawPixRect(cx-1.5*s, cy-2*s, 3*s, 2*s, '#silver');
+-    if(c.cls==='Mage') drawPixRect(cx-1*s, cy-2*s, 2*s, 2*s, c.aura);
+-    
+-    // Arms
+-    const armSwing=atkF?-3*s:0;
+-    drawPixRect(cx-4*s, cy-2*s, s, 4*s, c.primary); drawPixRect(cx+3*s, cy-2*s+armSwing, s, 4*s, c.primary);
+-    
+-    // Hands
+-    drawPixRect(cx-4*s, cy+2*s, s, s, c.skin); drawPixRect(cx+3*s, cy+2*s+armSwing, s, s, c.skin);
+-    
+-    // Head
+-    drawPixRect(cx-3*s, cy-8*s, 6*s, 5*s, c.skin); 
+-    
+-    // Hair
+-    if(c.hair!=='none'){
+-        drawPixRect(cx-3*s, cy-9*s, 6*s, 2*s, c.hair);
+-        drawPixRect(cx-4*s, cy-8*s, s, 3*s, c.hair); drawPixRect(cx+3*s, cy-8*s, s, 3*s, c.hair);
+-    }
+-    
+-    // Face
+-    if(facing!==2){
+-      const eyeOff=facing===3?s:facing===1?-s:0;
+-      drawPixRect(cx-s+eyeOff, cy-6*s, s, s, c.eye); drawPixRect(cx+eyeOff+s, cy-6*s, s, s, c.eye); 
+-      // Mouth (change based on action)
+-      if(attacking) drawPixRect(cx+eyeOff, cy-5*s, s, s, '#993333');
+-    }
+-    
+-    drawWeapon(cx, cy, c, atkF, facing, s);
+-    if(isDash) { X.globalAlpha = 1.0; X.filter = 'none'; }
++  function drawPixelCharacter(cx,cy,def,frame,facing,attacking,scale,isDash){
++    DVRpgPolish.sprite(X,cx,cy,def,frame,facing,attacking,scale,isDash);
+   }
+ 
+   function drawWeapon(cx, cy, c, atk, facing, s){
+@@ -2562,9 +2540,10 @@
+   }
+ 
+   function spawnFloatText(x, y, text, color){
++    if(!insideFrame(x-camX,y-camY,42)) return;
+     const el=document.createElement('div'); el.className='dmg-num'; el.style.color=color; el.innerText=text;
+     el.style.left=(x-camX)+'px'; el.style.top=(y-camY)+'px';
+-    document.body.appendChild(el); setTimeout(()=>el.remove(), 900);
++    document.getElementById('dv-hit-layer').appendChild(el); setTimeout(()=>el.remove(), 900);
+   }
+ 
+   function createParticle(x, y, color, speedScale, vx, vy){
+@@ -3688,10 +3667,13 @@
+ 
+   // Auto-Play Toggle
+   const apBtn = document.getElementById('autoPlayBtn');
++  apBtn.setAttribute('aria-pressed','false');
+   apBtn.addEventListener('click', () => {
+     autoPlay = !autoPlay;
+     apBtn.innerText = `AUTO: ${autoPlay ? 'ON' : 'OFF'}`;
+     apBtn.className = autoPlay ? 'hud-btn active' : 'hud-btn';
++    apBtn.setAttribute('aria-pressed',String(autoPlay));
++    document.body.classList.toggle('dv-auto',autoPlay);
+     if(autoPlay) tapTarget = null;
+     if(autoPlay) { showAchievement("Auto-Play Enabled", "AI taking control."); pushAILog('Auto-Play Enabled', 'AI control engaged; decisions will prioritize survival, then objectives.', 'Mode: ON'); }
+     else { pushAILog('Auto-Play Disabled', 'Manual control restored. AI decision queue paused.', 'Mode: OFF'); }
+@@ -4616,7 +4598,8 @@
+ 
+     dayTime = (dayTime + dt*0.005) % 1;
+     updateFactionEvents(dt); updateWeather(dt);
+-    checkQuestCompletion(); checkAchievements(); updateHUD();
++    checkQuestCompletion(); checkAchievements();
++    if(visualClock >= nextHud){updateHUD();nextHud=visualClock+100;}
+   }
+ 
+   // --- RENDERING CORE ---
+@@ -4626,20 +4609,22 @@
+     camX += (targetX - camX) * 8 * dt; camY += (targetY - camY) * 8 * dt;
+   }
+ 
+-  function drawTile(tile, sx, sy, c, r){
+-    const h = tile.height*3;
+-    if(h>0){ X.fillStyle=tile.colors.side; X.fillRect(sx, sy+TS, TS, h); X.fillRect(sx+TS, sy, h, TS+h); }
+-    X.fillStyle=tile.colors.top; X.fillRect(sx, sy, TS, TS); X.fillStyle=tile.colors.edge;
+-    X.fillRect(sx+TS-4, sy+1, 3, TS-2); X.fillRect(sx+1, sy+TS-4, TS-2, 3);
+-    if(tile.biome==='water'){ const wave = Math.sin(Date.now()/400 + c/2 + r/2) * 2; X.fillStyle='rgba(255,255,255,.1)'; X.fillRect(sx+tile.detail*10, sy+tile.detail*6 + wave, 12, 2); }
+-    else if(tile.biome==='grass'){ X.fillStyle='rgba(0,0,0,.15)'; X.fillRect(sx+tile.detail*12, sy+tile.detail*10, 2, 6); X.fillRect(sx+tile.detail*20, sy+tile.detail*15, 2, 5); }
+-    else if(tile.biome==='sand'){ X.fillStyle='rgba(255,255,255,.15)'; X.fillRect(sx+tile.detail*8, sy+tile.detail*5, 4, 2); }
+-    else if(tile.biome==='stone'){ X.fillStyle='rgba(0,0,0,.2)'; X.fillRect(sx+tile.detail*10, sy+tile.detail*8, 6, 6); }
++  function drawTile(tile,sx,sy,c,r) {
++    let edges=0;
++    if(tile.biome==='water'){
++      if(world.tiles[r-1]?.[c] && world.tiles[r-1][c].biome!=='water') edges|=1;
++      if(world.tiles[r]?.[c+1] && world.tiles[r][c+1].biome!=='water') edges|=2;
++      if(world.tiles[r+1]?.[c] && world.tiles[r+1][c].biome!=='water') edges|=4;
++      if(world.tiles[r]?.[c-1] && world.tiles[r][c-1].biome!=='water') edges|=8;
++    }
++    DVRpgPolish.ground(X,tile,sx,sy,c,r,visualClock,visualDimension,edges);
+   }
+ 
++  let visualClock=0, visualDimension="", gaitPhase=0, lastFootX=0,lastFootY=0, nextMini=0, nextHud=0;
++  const insideFrame=(x,y,p=110)=>x>=-p&&y>=-p&&x<=C.width+p&&y<=C.height+p;
+   function drawWorld(){
+     X.clearRect(0, 0, C.width, C.height); X.save();
+-    if(screenShake > 0.5){ X.translate((Math.random()-0.5)*screenShake, (Math.random()-0.5)*screenShake); screenShake *= 0.85; } else { screenShake = 0; }
++    if(screenShake > 0.5 && !DVRpgPolish.reduce.matches){ X.translate((Math.random()-0.5)*screenShake, (Math.random()-0.5)*screenShake); screenShake *= 0.85; } else { screenShake = 0; }
+     const sc = Math.max(0, Math.floor(camX/TS)-1), ec = Math.min(WC, Math.ceil((camX+C.width)/TS)+1);
+     const sr = Math.max(0, Math.floor(camY/TS)-1), er = Math.min(WR, Math.ceil((camY+C.height)/TS)+1);
+     for(let r=sr; r<er; r++){ for(let c=sc; c<ec; c++){ drawTile(world.tiles[r][c], Math.floor(c*TS-camX), Math.floor(r*TS-camY), c, r); } }
+@@ -4816,6 +4801,7 @@
+   function drawEntities(){
+     world.resources.forEach(r=>{
+       const rx=r.x-camX, ry=r.y-camY, s=PX, bob=Math.sin(Date.now()/500+r.bob)*3, sz=r.size;
++      if(!insideFrame(rx,ry))return;
+       X.fillStyle=r.glow+'44'; X.beginPath(); X.arc(rx, ry+bob, sz*s*1.8, 0, Math.PI*2); X.fill();
+       X.fillStyle=r.color;
+       if(r.shape==='diamond'){ X.beginPath(); X.moveTo(rx, ry-sz*s+bob); X.lineTo(rx+sz*s*.7, ry+bob); X.lineTo(rx, ry+sz*s+bob); X.lineTo(rx-sz*s*.7, ry+bob); X.fill(); }
+@@ -4831,20 +4817,8 @@
+     if(world.structures) {
+       world.structures.forEach(s => {
+         const sx = s.x - camX, sy = s.y - camY;
+-        // Base Shadow
+-        X.fillStyle = 'rgba(0,0,0,0.4)';
+-        X.fillRect(sx - 10, sy - 10, s.w + 20, s.h + 20);
+-        // Main Body
+-        X.fillStyle = s.color;
+-        X.fillRect(sx, sy, s.w, s.h);
+-        // Roof detail
+-        X.fillStyle = s.glow;
+-        X.fillRect(sx + 5, sy + 5, s.w - 10, s.h - 10);
+-        // Faction banner indicator
+-        X.fillStyle = '#111';
+-        X.fillRect(sx + s.w/2 - 15, sy + s.h/2 - 10, 30, 20);
+-        X.fillStyle = s.faction === 'Aether Concord' ? '#6df6ff' : (s.faction === 'Verdant Circle' ? '#5dff7e' : (s.faction === 'Obsidian Pact' ? '#ff5ddb' : '#ffcc66'));
+-        X.fillRect(sx + s.w/2 - 10, sy + s.h/2 - 5, 20, 10);
++        if(!insideFrame(sx,sy,Math.max(s.w,s.h)+25))return;
++        DVRpgPolish.structure(X,s,sy,sx);
+       });
+     }
+ 
+@@ -4858,7 +4832,8 @@
+     if(world.portals){
+       world.portals.forEach(p=>{
+         const px=p.x-camX, py=p.y-camY;
+-        const pulse = Math.sin(Date.now()/300 + p.pulse) * 4;
++        if(!insideFrame(px,py)) return;
++        const pulse = DVRpgPolish.reduce.matches?0:Math.sin(visualClock/440 + p.pulse) * 3;
+         X.save();
+         X.globalAlpha = 0.8;
+         X.beginPath(); X.arc(px, py, p.radius + pulse, 0, Math.PI*2);
+@@ -4877,9 +4852,12 @@
+     }
+ 
+     world.npcs.forEach(n=>{
+-      const nx=n.x-camX, ny=n.y-camY, s=PX, bob=Math.sin(Date.now()/600)*2;
+-      drawPixRect(nx-3*s, ny-2*s, 6*s, 6*s, n.color); drawPixRect(nx-3*s, ny-7*s, 6*s, 5*s, '#f0d0a0');
+-      X.fillStyle='#111'; X.fillRect(nx-s, ny-5*s, s, s); X.fillRect(nx+s, ny-5*s, s, s); 
++      const nx=n.x-camX, ny=n.y-camY, s=PX, bob=DVRpgPolish.reduce.matches?0:Math.sin(visualClock/600)*2;
++      if(!insideFrame(nx,ny)) return;
++      const role={id:n.role==='Merchant'?'quill':n.role==='Arena'?'onyx':'aurora',
++        primary:n.color,secondary:'#283246',skin:'#dcb798',aura:n.color,
++        weapon:n.role==='Arena'?'Sword':n.role==='Merchant'?'Fists':'Staff'};
++      drawPixelCharacter(nx,ny,role,0,0,false,PX*.65,false); 
+       const hasQuest = QUESTS.some(q=>q.npc===n.id && !player.completedQuests.includes(q.id) && !player.activeQuests.some(aq=>aq.id===q.id));
+       if(n.role==='Quest Giver' && hasQuest){ X.fillStyle='#ffd700'; X.font='bold 16px Unbounded'; X.textAlign='center'; X.fillText('!', nx, ny-14*s+bob); }
+       else if(n.role==='Merchant'){ X.fillStyle='#5dff7e'; X.font='bold 14px Unbounded'; X.textAlign='center'; X.fillText('$', nx, ny-14*s+bob); }
+@@ -4889,6 +4867,7 @@
+     });
+ 
+     world.npcUnits.forEach(n=>{
++      if(!insideFrame(n.x-camX,n.y-camY)) return;
+       const sprite = getNPCSprite(n);
+       drawPixelCharacter(n.x-camX, n.y-camY, sprite, n.walkFrame || 0, n.facing || 0, false, PX*0.9, false);
+       if(n.friend){
+@@ -4903,6 +4882,7 @@
+ 
+     world.enemies.forEach(e=>{
+       const ex=e.x-camX, ey=e.y-camY, s=PX, flash=e.hitFlash>0;
++      if(!insideFrame(ex,ey)) return;
+       drawEnemyDesign(e, ex, ey, s, flash);
+       if(e.hp<e.maxHp){ X.fillStyle='rgba(0,0,0,.6)'; X.fillRect(ex-15, ey-e.size*s-12, 30, 4); X.fillStyle='#ff4444'; X.fillRect(ex-15, ey-e.size*s-12, 30*(e.hp/e.maxHp), 4); }
+     });
+@@ -4930,7 +4910,7 @@
+     });
+ 
+     const ch = CHARS.find(c=>c.id===player.characterId)||CHARS[0];
+-    drawPixelCharacter(player.x-camX, player.y-camY, ch, player.walkFrame, player.facing, player.attacking, PX, player.isDashing);
++    drawPixelCharacter(player.x-camX, player.y-camY, ch, gaitPhase, player.facing, player.attacking, PX*.87, player.isDashing);
+ 
+     world.particles.forEach(p=>{ X.fillStyle=p.color; X.globalAlpha=p.life/30; X.beginPath(); X.arc(p.x-camX, p.y-camY, 2.5, 0, Math.PI*2); X.fill(); });
+     X.globalAlpha=1;
+@@ -4988,7 +4968,14 @@
+     if(respawnTimer > 10) { if(world.resources && world.resources.length < 60) spawnResource(); respawnTimer=0; }
+ 
+     sanitizePlayerState();
+-    update(dt); updateCamera(dt); drawWorld(); drawEntities(); drawDayNightCycle(); drawWeather(); X.restore(); drawMinimap();
++    visualClock=ts; visualDimension=getDimension().id;
++    const x0=player.x,y0=player.y; update(dt);
++    const traveled=Math.hypot(player.x-x0,player.y-y0);
++    if(traveled>0.03&&traveled<60)gaitPhase=(gaitPhase+traveled/9)%8;
++    else if(traveled>60)gaitPhase=0;
++    lastFootX=player.x;lastFootY=player.y;
++    updateCamera(dt); drawWorld(); drawEntities(); drawDayNightCycle(); drawWeather(); X.restore();
++    if(ts>=nextMini){drawMinimap();nextMini=ts+80;}
+     requestAnimationFrame(loop);
+   }
+ 
+@@ -5182,5 +5169,13 @@
+   buildCharPanel();
+ 
+   </script>
+-</body>
++<script>
++  const hudBounds = document.getElementById('hud');
++  if(hudBounds && 'ResizeObserver' in window){
++    const syncHud = () => document.body.style.setProperty('--dv-hud-bottom', Math.ceil(hudBounds.getBoundingClientRect().bottom + 8) + 'px');
++    new ResizeObserver(syncHud).observe(hudBounds);
++    window.addEventListener('resize', syncHud, {passive:true});
++    syncHud();
++  }
++</script></body>
+ </html>

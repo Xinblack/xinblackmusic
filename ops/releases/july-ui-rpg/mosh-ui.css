@@ -1,0 +1,57 @@
+/* Infinite Mosh control overlay only; no changes to canvas, audio or drawing. */
+#flash-warning { border:0; font-size:.9rem; line-height:1.4; cursor:pointer; }
+.hud { right:auto; width:min(470px,calc(100vw - 32px)); }
+.hud .card { width:100%; max-width:none; padding:14px; gap:11px; border-radius:16px; background:linear-gradient(153deg,#11142be8,#080a15e8 65%); border:1px solid #b8fbee55; }
+.hud.hidden .card { visibility:hidden; }
+.hud .header { flex-wrap:wrap; justify-content:space-between; gap:6px; padding-bottom:8px; }
+.hud .title { color:#f7f5ff; }
+.hud .mode-label { color:#a7fbeb; margin-left:0; opacity:1; font-size:.67rem; }
+.hud .actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.hud button.action-btn { background:#101527; color:#f1f9ff; border-color:#87b0d34f; min-height:44px; padding:5px 7px; border-radius:8px; justify-content:center; font-size:.68rem; gap:4px; white-space:nowrap; }
+.hud button.action-btn:where(:hover,.active) { background:#134445; border-color:#a3ffee; transform:none; }
+.hud button.action-btn.auto-active { background:#3e1847; border-color:#e791ff; transform:none; animation:none; }
+.hud button.action-btn kbd { font-size:.59rem; }
+.mosh-tuning { border:1px solid #a8bcf14d; border-radius:9px; background:#09112388; margin:0; min-width:0; }
+.mosh-tuning summary { min-height:44px; padding:12px 9px; color:#bcfff4; font-size:.74rem; line-height:1.4; cursor:pointer; }
+.mosh-tuning[open] summary { border-bottom:1px solid #a8bcf135; }
+.mosh-tuning .sliders { grid-template-columns:minmax(70px,110px) minmax(42px,1fr) 32px 44px; gap:2px 6px; padding:4px 6px; max-height:min(320px,31dvh); overscroll-behavior:contain; scrollbar-color:#86eccc #11152b; }
+.mosh-tuning .sliders label { color:#d8e6f6; grid-column:auto; margin:0; font-size:.64rem; }
+.mosh-tuning .sliders .val { font-variant-numeric:tabular-nums; }
+.mosh-tuning input.lock-check { width:44px; height:44px; margin:0; border:0; border-radius:8px; background:radial-gradient(circle,#101225 0 9px,#adbeea 9px 10px,transparent 10px); }
+.mosh-tuning input.lock-check:checked { background:radial-gradient(circle,#3e1847 0 9px,#e791ff 9px 10px,transparent 10px); box-shadow:none; }
+.mosh-tuning input.lock-check:checked::after { font-size:12px; }
+.mosh-nav { display:flex; flex-wrap:wrap; gap:5px; }
+.mosh-nav .link { display:inline-flex; align-items:center; min-height:44px; border:1px solid #b1c1f43f; padding:0 7px; border-radius:8px; color:#dbe5fa; background:#171a2d; font-size:.65rem; letter-spacing:.03em; text-transform:uppercase; }
+.mosh-nav .link[href="/exclusive"] { color:#a7fbeb; border-color:#a7fbeb66; }
+.hud :is(a,button,summary,input):focus-visible,.reveal-btn:focus-visible,#flash-warning:focus-visible { outline:3px solid #fff099; outline-offset:2px; }
+.reveal-btn { visibility:hidden; min-height:44px; z-index:21; }
+.hud.hidden ~ .reveal-btn { visibility:visible; }
+@media (max-width:500px) {
+  .hud { left:max(8px,env(safe-area-inset-left)); top:max(8px,env(safe-area-inset-top)); width:calc(100vw - 16px); }
+  .hud .card { padding:9px; gap:7px; }
+  .mosh-tuning .sliders { grid-template-columns:78px minmax(40px,1fr) 29px 44px; }
+  .mosh-nav .link { flex:1 1 auto; justify-content:center; }
+}
+@media (prefers-reduced-motion:reduce) {
+   .hud,.hud .title .dot { animation:none; }
+   .hud :is(.card,.mode-label,.action-btn,input),.reveal-btn { transition:none; }
+}
+/* Refine the shared player's presentation in Mosh only; existing controls/events are unchanged. */
+#xb-music-player { background:#0a1020f2; padding-bottom:env(safe-area-inset-bottom); }
+#xb-music-player #xb-progress-container { height:13px; }
+#xb-music-player .xb-player-inner { gap:8px; padding:7px 10px; }
+#xb-music-player .xb-player-controls { gap:4px; }
+#xb-music-player .xb-ctrl-btn { border:1px solid #9bc5ee4d; background:#101a31; border-radius:9px; min-width:44px; min-height:44px; padding:0; font-size:.85rem; font-variant-emoji:text; }
+#xb-music-player .xb-play-btn { background:#153744; border-color:#94ffec8c; color:#c9fffa; }
+#xb-music-player .xb-ctrl-btn:focus-visible { outline:3px solid #fff099; outline-offset:2px; }
+@media (max-width:500px) {
+  #xb-music-player .xb-player-inner { flex-direction:row; align-items:center; justify-content:space-between; text-align:left; }
+  #xb-music-player .xb-track-info { gap:5px; }
+  #xb-music-player .xb-track-art { width:25px; height:32px; border-radius:6px; }
+  #xb-music-player .xb-track-details h4 { font-size:.73rem; }
+  #xb-music-player .xb-track-details p { font-size:.58rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #xb-music-player .xb-track-art { animation:none; }
+  #xb-music-player :is(button,#xb-progress-bar) { transition:none; }
+}
