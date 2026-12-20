@@ -1,0 +1,127 @@
+--- a/visualizer.html
++++ b/visualizer.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8" />
+-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
++  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+ 
+   <title>XINBLACK | Infinite DataMosh Tunnel | Audio-Reactive Visualizer</title>
+   <meta name="description" content="Immerse yourself in the XINBLACK Infinite DataMosh Tunnel from Dankstronamuz Ventures. A real-time, audio-reactive WebGL visualizer featuring live microphone warping, beat streaming, and interactive 3D motion." />
+@@ -349,9 +349,10 @@
+       button.action-btn kbd { display: none; }
+     }
+   </style>
++  <link rel="stylesheet" href="/mosh-ui.css">
+ </head>
+ <body>
+-  <div id="flash-warning" style="position:fixed;top:0;left:0;width:100%;background:red;color:white;text-align:center;font-weight:bold;z-index:9999;padding:10px;font-family:sans-serif;cursor:pointer;" onclick="this.style.display='none'">WARNING: This page contains flashing lights and rapid visual patterns that may affect users with photosensitive epilepsy. Click to dismiss.</div>
++  <button type="button" id="flash-warning" style="position:fixed;top:0;left:0;width:100%;background:red;color:white;text-align:center;font-weight:bold;z-index:9999;padding:10px;font-family:sans-serif;cursor:pointer;" onclick="this.style.display='none'">WARNING: This page contains flashing lights and rapid visual patterns that may affect users with photosensitive epilepsy. Click to dismiss.</button>
+ 
+   <canvas id="c"></canvas>
+ 
+@@ -371,79 +372,82 @@
+         <button class="action-btn" id="btn-shuffle"><kbd>S</kbd> Shuffle</button>
+       </div>
+ 
++      <details class="mosh-tuning">
++        <summary>Tune motion &amp; color <span>· 12 controls</span></summary>
+       <div class="sliders">
+         <label for="vel">Velocity</label>
+         <input id="vel" type="range" min="0" max="3" step="0.01" value="0.80" />
+         <div class="val" id="velv">0.80</div>
+-        <input type="checkbox" class="lock-check" id="lock-vel" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-vel" title="Lock Value" aria-label="Lock velocity">
+ 
+         <label for="pix">Pixelation</label>
+         <input id="pix" type="range" min="0" max="1" step="0.001" value="0.25" />
+         <div class="val" id="pixv">0.25</div>
+-        <input type="checkbox" class="lock-check" id="lock-pix" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-pix" title="Lock Value" aria-label="Lock pixelation">
+ 
+         <label for="fb">Mosh Fluid</label>
+         <input id="fb" type="range" min="0" max="1" step="0.001" value="0.88" />
+         <div class="val" id="fbv">0.88</div>
+-        <input type="checkbox" class="lock-check" id="lock-fb" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-fb" title="Lock Value" aria-label="Lock feedback">
+ 
+         <label for="warp">Space Warp</label>
+         <input id="warp" type="range" min="0" max="2" step="0.001" value="1.20" />
+         <div class="val" id="warpv">1.20</div>
+-        <input type="checkbox" class="lock-check" id="lock-warp" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-warp" title="Lock Value" aria-label="Lock warp">
+ 
+         <label for="exp">Brightness</label>
+         <input id="exp" type="range" min="0.95" max="2.00" step="0.01" value="1.30" />
+         <div class="val" id="expv">1.30</div>
+-        <input type="checkbox" class="lock-check" id="lock-exp" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-exp" title="Lock Value" aria-label="Lock exposure">
+ 
+         <label for="slide">Slide Drift</label>
+         <input id="slide" type="range" min="0" max="2" step="0.001" value="0.60" />
+         <div class="val" id="slidev">0.60</div>
+-        <input type="checkbox" class="lock-check" id="lock-slide" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-slide" title="Lock Value" aria-label="Lock slide">
+ 
+         <label for="hue">Hue Shift</label>
+         <input id="hue" type="range" min="0" max="1" step="0.001" value="0.12" />
+         <div class="val" id="huev">0.12</div>
+-        <input type="checkbox" class="lock-check" id="lock-hue" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-hue" title="Lock Value" aria-label="Lock hue">
+         
+         <label for="rot">Rotation</label>
+         <input id="rot" type="range" min="0" max="1" step="0.01" value="0.20" />
+         <div class="val" id="rotv">0.20</div>
+-        <input type="checkbox" class="lock-check" id="lock-rot" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-rot" title="Lock Value" aria-label="Lock rotation">
+         
+         <label for="cplx">Complexity</label>
+         <input id="cplx" type="range" min="0" max="1" step="0.01" value="0.50" />
+         <div class="val" id="cplxv">0.50</div>
+-        <input type="checkbox" class="lock-check" id="lock-cplx" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-cplx" title="Lock Value" aria-label="Lock complexity">
+ 
+         <label for="glitch">Glitch</label>
+         <input id="glitch" type="range" min="0" max="1" step="0.01" value="0.00" />
+         <div class="val" id="glitchv">0.00</div>
+-        <input type="checkbox" class="lock-check" id="lock-glitch" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-glitch" title="Lock Value" aria-label="Lock glitch">
+ 
+         <label for="texmix">Texture Mix</label>
+         <input id="texmix" type="range" min="0" max="1" step="0.01" value="0.45" />
+         <div class="val" id="texmixv">0.45</div>
+-        <input type="checkbox" class="lock-check" id="lock-texmix" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-texmix" title="Lock Value" aria-label="Lock texture mix">
+ 
+         <label for="contrast">Contrast</label>
+         <input id="contrast" type="range" min="0.85" max="2.0" step="0.01" value="1.00" />
+         <div class="val" id="contrastv">1.00</div>
+-        <input type="checkbox" class="lock-check" id="lock-contrast" title="Lock Value">
++        <input type="checkbox" class="lock-check" id="lock-contrast" title="Lock Value" aria-label="Lock contrast">
+       </div>
++      </details>
++      <nav class="mosh-nav" aria-label="Xinblack site navigation">
++        <a class="link" href="/">Home</a>
++        <a class="link" href="/exclusive">Exclusive Deck</a>
++        <a class="link" href="/beats">Beats</a>
++        <a class="link" href="/game">Play RPG</a>
++        <a class="link" href="/merch">Merch</a>
++      </nav>
+     </div>
+   </div>
+ 
+-  <button class="reveal-btn" id="btn-reveal">System Offline <kbd>H</kbd></button>
+-
+-  <div class="footer">
+-    <a class='link' href='/'>&larr; Return to Base</a>
+-    &nbsp;&bull;&nbsp; <a class='link' href='/beats'>Beats</a>
+-    &nbsp;&bull;&nbsp; <a class='link' href='/game'>Play RPG</a>
+-    &nbsp;&bull;&nbsp; <a class='link' href='/merch'>Merch</a>
+-    &nbsp;&bull;&nbsp; v4.0 Hyper-Mosh Engine
+-  </div>
++  <button class="reveal-btn" id="btn-reveal">Show controls <kbd>H</kbd></button>
++
+ 
+ <script src="player.js"></script>
+ <script>

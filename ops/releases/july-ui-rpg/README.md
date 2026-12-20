@@ -1,0 +1,8 @@
+# Xinblack Music: July deploy overlay
+This release is layered on Netlify snapshot `6a595c59b963248bcd432ec3`, which is the July site with the Beats catalog, not the fallback `index.html` on GitHub. Do **not** deploy the repository root as the new site. The main branch tracks these approved deltas without replacing the fallback or changing Netlify settings.
+
+Apply as `python3 ops/releases/july-ui-rpg/apply.py /path/to/verified-july-site /path/to/new-output`. The source is unchanged; the tool refuses non-matching originals or incomplete snapshots. Review the July archive and build tree before deploy. It changes only `exclusive.html`, `visualizer.html`, `game.html`, and adds `exclusive-ui.css`, `mosh-ui.css`, and `dv-rpg-render.js`. No preview fixture, local WAVs, account data, client configuration, or credentials are included.
+
+Exclusive and Infinite Mosh: new control layout, compact tuning, keyboard focus and mobile dock. Playback and shaders unchanged. Game: shaded character silhouettes, 8-pose walk cycle, terrain variations, water edges, outpost art, culling, and clearer HUD. No change to game rules or save fields. Local Chromium passed game Auto with music, Auto off with music continuing, save/reload, and no overflow at 390 and 1280 pixels. Visualizer 320/390 emulated tests passed; desktop Exclusive interaction checks passed; desktop Mosh full flow unverified. No claim of device FPS.
+
+Before production: inspect a candidate deploy from this complete snapshot, confirm original home/Beats/Vault/Merch and live audio paths are preserved, then publish that exact candidate only and preserve the lock. The original July permalink remains the rollback baseline.
