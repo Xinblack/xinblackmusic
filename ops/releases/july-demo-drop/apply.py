@@ -12,8 +12,8 @@ from subprocess import run
 import sys
 
 BASE = {'beats.html': '2dd033b2339563f3949397069555d2438fbcddc3f22cc2d0bf6f542334fec0f6', 'player.js': 'fa05102729ce837121706e4d15661245db114e31d1845254bcc4369b6a9b085f', 'visualizer.html': '81ba9e8c2f509032fc32b1b9f0e5a842dd7c6d6de06e8ed28701ec87efbacbe9'}
-PATCHED = {'beats.html': 'd8828576b19a9c392f3773abac96d5bf80a9980881236a7f3524eb7cf8c63058', 'player.js': 'cb9924b3e33f555cc26ace89fb31b9591031366005315d1ed911025971fab6bc', 'visualizer.html': '1dc2192cbe0ed6c464e9d0ed653e9e99a748a62ad400c0bd1a8bde8700b5743c'}
-MEDIA = {'999aa.mp3': '3c4c2fc7eb0f8dd77fe2776493d74968be7fbf1336d12743efeb326ce0d189a3', '2223555.mp3': 'bc804112992ded65500b35bafe6ad52a85baf52c379d791d753e411648acef56', '273222.mp3': 'f9bef62dd871aa58d9e933da506a6fcdac672f4ff719add5bd5ac03eee7aabf0'}
+PATCHED = {'beats.html': 'd8828576b19a9c392f3773abac96d5bf80a9980881236a7f3524eb7cf8c63058', 'player.js': '0a56df51632d0aaec040ad4bdc6978506e3bb7768eb640bd56ffbcee82464708', 'visualizer.html': 'b3b3c27a85ce77f9b58825ed520e483f4db86789e07d492bd902197c0d2a7152'}
+MEDIA = {'1250nn.mp3': 'e9367e12862e5cee3096b7aac1733d0c3180e9d2bd30cf5e34647b3a9afde567', '2223555.mp3': 'bc804112992ded65500b35bafe6ad52a85baf52c379d791d753e411648acef56', '273222.mp3': 'f9bef62dd871aa58d9e933da506a6fcdac672f4ff719add5bd5ac03eee7aabf0', '36646x.mp3': 'a66da03c2462cfe4b1d59e3aa449a295ec42a0010af027089d03aa67f08bf5f8', '888362.mp3': 'b296a947ec9a0a508ba7882cef4c9f163ebbbe57ba0d94a79d21db728d9eab28', '999aa.mp3': '3c4c2fc7eb0f8dd77fe2776493d74968be7fbf1336d12743efeb326ce0d189a3'}
 
 PATCH = r'''--- a/beats.html
 +++ b/beats.html
@@ -36,7 +36,7 @@ PATCH = r'''--- a/beats.html
            button.className = 'track-play';
 --- a/player.js
 +++ b/player.js
-@@ -41,7 +41,10 @@
+@@ -41,7 +41,13 @@
      { title: "888P", file: "888p.mp3" },
      { title: "999AC", file: "999ac.mp3" },
      { title: "999PP", file: "999pp.mp3" },
@@ -44,11 +44,14 @@ PATCH = r'''--- a/beats.html
 +    { title: "999YY", file: "999yy.mp3" },
 +    { title: "2223555", file: "assets/demo-drop/2223555.mp3", demoDrop: true },
 +    { title: "273222", file: "assets/demo-drop/273222.mp3", demoDrop: true },
-+    { title: "999AA", file: "assets/demo-drop/999aa.mp3", demoDrop: true }
++    { title: "999AA", file: "assets/demo-drop/999aa.mp3", demoDrop: true },
++    { title: "888362", file: "assets/demo-drop/888362.mp3", demoDrop: true },
++    { title: "36646X", file: "assets/demo-drop/36646x.mp3", demoDrop: true },
++    { title: "1250NN", file: "assets/demo-drop/1250nn.mp3", demoDrop: true }
    ];
  
    var audio = new Audio();
-@@ -53,6 +56,7 @@
+@@ -53,6 +59,7 @@
    var isPlaying = false;
    var currentTrack = 0;
    var shuffleEnabled = false;
@@ -56,7 +59,7 @@ PATCH = r'''--- a/beats.html
    var shuffleHistory = [];
    var bassLevel = 0, midLevel = 0, trebleLevel = 0, hiHatLevel = 0, overallLevel = 0;
    var lastSaveAt = 0;
-@@ -267,6 +271,14 @@
+@@ -267,6 +274,14 @@
    }
  
    function getRandomIndex() {
@@ -71,7 +74,7 @@ PATCH = r'''--- a/beats.html
      if (PLAYLIST.length <= 1) return currentTrack;
      if (PLAYLIST.length <= 3) {
        var n = currentTrack;
-@@ -338,9 +350,32 @@
+@@ -338,9 +353,32 @@
      loadTrack(currentTrack - 1);
    }
  
@@ -104,7 +107,7 @@ PATCH = r'''--- a/beats.html
    }
  
    function togglePlay() {
-@@ -419,6 +454,7 @@
+@@ -419,6 +457,7 @@
          playing: isPlaying,
          volume: audio.volume,
          shuffle: shuffleEnabled,
@@ -112,7 +115,7 @@ PATCH = r'''--- a/beats.html
          savedAt: Date.now()
        }));
      } catch (e) {}
-@@ -443,6 +479,8 @@
+@@ -443,6 +482,8 @@
        currentTrack = restoredIndex;
        audio.volume = state.volume !== undefined ? state.volume : 0.8;
        shuffleEnabled = !!state.shuffle;
@@ -121,7 +124,7 @@ PATCH = r'''--- a/beats.html
        els.volumeSlider.value = audio.volume;
  
        var currentFile = PLAYLIST[0].file;
-@@ -522,6 +560,7 @@
+@@ -522,6 +563,7 @@
      get hiHatLevel() { return hiHatLevel; },
      get overallLevel() { return overallLevel; },
      get isShuffle() { return shuffleEnabled; },
@@ -274,7 +277,7 @@ PATCH = r'''--- a/beats.html
    };
    gl.uniform1i(U.uPrev, 0);
  
-@@ -1361,6 +1386,21 @@
+@@ -1361,6 +1386,30 @@
       AUTO MODE ENGINE
       =================================================================== */
    let autoMode = false;
@@ -283,12 +286,21 @@ PATCH = r'''--- a/beats.html
 +  function onTrackAudioReady() {
 +    const player = window.XBPlayer;
 +    const file = player?.playlist?.[player.currentTrack]?.file;
-+    if (!file || player.audio.paused || player.audio.readyState < 2) return;
-+    if (lastAudibleTrack && file !== lastAudibleTrack && autoMode && player.isDemoPool) {
-+      autoTargetMode = 7 + ((autoTargetMode >= 7 ? autoTargetMode - 7 + 1 : 0) % 3);
-+      autoTargetPalette = 5 + (autoTargetMode - 7);
-+      autoTargetTexture = 6 + (autoTargetMode - 7);
-+      autoModeTimer = autoPaletteTimer = autoTextureTimer = 0;
++    if (!autoMode || !player?.isDemoPool) {
++      lastAudibleTrack = '';
++      return;
++    }
++    if (!file || player.audio.paused || player.audio.readyState < 2 || file === lastAudibleTrack) return;
++    const firstDemo = !lastAudibleTrack;
++    autoTargetMode = firstDemo ? 7 : 7 + ((autoTargetMode >= 7 ? autoTargetMode - 7 + 1 : 0) % 3);
++    autoTargetPalette = 5 + (autoTargetMode - 7);
++    autoTargetTexture = 6 + (autoTargetMode - 7);
++    autoModeTimer = autoPaletteTimer = autoTextureTimer = 0;
++    if (firstDemo) {
++      currentMode = autoTargetMode;
++      currentPalette = autoTargetPalette;
++      currentTexture = autoTargetTexture;
++    } else {
 +      switchGlow = 1;
 +    }
 +    lastAudibleTrack = file;
@@ -296,7 +308,7 @@ PATCH = r'''--- a/beats.html
    let autoTime = 0;
    let currentMode = 0.0;
    let currentPalette = 0.0;
-@@ -1371,10 +1411,10 @@
+@@ -1371,10 +1420,10 @@
    let autoModeTimer = 0;
    let autoPaletteTimer = 0;
    let autoTextureTimer = 0;
@@ -310,7 +322,7 @@ PATCH = r'''--- a/beats.html
    const TEXTURE_COUNT = TEXTURE_NAMES.length;
    const AUTO_MODE_MIN = 4.0;
    const AUTO_MODE_MAX = 11.0;
-@@ -1405,6 +1445,9 @@
+@@ -1405,6 +1454,9 @@
      { vel: 0.6, pix: 0.05, fb: 0.96, warp: 1.8, exp: 1.25, slide: 1.2, hue: 0.4, rot: 0.4, cplx: 0.5, glitch: 0.05, texmix: 0.65, contrast: 1.1 },
      // Mode 6: Glitch Storm
      { vel: 1.5, pix: 0.45, fb: 0.80, warp: 0.5, exp: 1.40, slide: 0.2, hue: 0.8, rot: 0.0, cplx: 0.9, glitch: 0.6, texmix: 0.75, contrast: 1.4 },
@@ -320,7 +332,7 @@ PATCH = r'''--- a/beats.html
    ];
  
    function randRange(min, max) {
-@@ -1623,6 +1666,8 @@
+@@ -1623,6 +1675,8 @@
      lastFrameTime = now;
  
      pollAudio();
@@ -329,7 +341,7 @@ PATCH = r'''--- a/beats.html
      updateAutoMode(dt);
      enforceVisibilityControls();
  
-@@ -1656,6 +1701,7 @@
+@@ -1656,6 +1710,7 @@
      gl.uniform1f(U.uComplexity, +ui.cplx.value);
      gl.uniform1f(U.uTextureMode, currentTexture);
      gl.uniform1f(U.uTextureMix, +ui.texmix.value);
@@ -374,6 +386,6 @@ def main():
         for name in MEDIA:
             copy2(media/name,audio/name)
         copytree(staged,out)
-    print('Verified three code files and three private demo tracks; nothing published.')
+    print('Verified three code files and six private demo tracks; nothing published.')
 if __name__ == '__main__':
     main()
